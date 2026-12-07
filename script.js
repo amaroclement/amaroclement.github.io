@@ -22,6 +22,11 @@ function applyLanguage(lang) {
     document.documentElement.lang = lang;
     localStorage.setItem('portfolio-lang', lang);
 
+    // Le lien CV pointe vers le PDF correspondant à la langue active.
+    document.querySelectorAll('a.nav-cv').forEach(link => {
+        link.setAttribute('href', 'cv/CV-' + lang.toUpperCase() + '.pdf');
+    });
+
     document.querySelectorAll('.lang-switch button').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
     });

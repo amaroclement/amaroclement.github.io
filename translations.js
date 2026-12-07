@@ -5,6 +5,7 @@ var translations = {
         "nav.produit": "Design",
         "nav.3d": "Infographie 3D",
         "nav.contact": "Contact",
+        "nav.cv": "CV",
 
         "hero.tag": "Disponible immédiatement (CDD / CDI)",
         "hero.subtitle": "Design & Infographie 3D",
@@ -214,6 +215,7 @@ var translations = {
         "nav.produit": "Design",
         "nav.3d": "3D Art",
         "nav.contact": "Contact",
+        "nav.cv": "CV",
 
         "hero.tag": "Available immediately (fixed-term / permanent)",
         "hero.subtitle": "Design & 3D Art",
