@@ -48,8 +48,10 @@
         if (!cible || typeof cible.closest !== 'function') return;
         const lien = cible.closest('a, button');
         if (!lien) return;
-        const href = lien.getAttribute('href') || '';
-        if (/\/cv\/CV-(FR|EN)\.pdf/i.test(href)) {
+        const href = (lien.getAttribute('href') || '').split('?')[0];
+        // le lien du CV est relatif (« cv/CV-FR.pdf ») ou absolu selon la page :
+        // on ne teste que le motif, sans exiger de slash de tête
+        if (/(^|\/)cv\/CV-(FR|EN)\.pdf$/i.test(href)) {
             envoyer('cv_telecharge', {
                 fichier: href.split('/').pop(),
                 langue: document.documentElement.lang || ''
