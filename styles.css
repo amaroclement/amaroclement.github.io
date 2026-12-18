@@ -580,7 +580,7 @@ section { padding: 120px 40px; }
             rgba(28,28,28,0.6) 12px,
             rgba(28,28,28,0.6) 24px
         ),
-        url('images/Safran-Cover.jpg');
+        url('images/Safran-Cover.webp');
     background-size: cover, cover;
     background-position: center, center;
     display: flex; align-items: center; justify-content: center;
