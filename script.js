@@ -1,318 +1,221 @@
-// ============================================
-// I18N — Système de traduction FR/EN
-// ============================================
-function applyLanguage(lang) {
-    if (!window.translations || !translations[lang]) return;
-    const dict = translations[lang];
+// V2 — interactions : langue FR/EN, thème, aperçu flottant, lightbox, reveal au scroll
+(function () {
+    "use strict";
 
-    document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key] !== undefined) {
-            el.textContent = dict[key];
-        }
-    });
+    // --- Langue FR / EN : détection auto au premier chargement ---
+    var lang = null;
+    try { lang = localStorage.getItem("v2-lang"); } catch (e) {}
+    var autoDetected = false;
+    if (!lang) {
+        autoDetected = true;
+        lang = ((navigator.language || "fr").slice(0, 2).toLowerCase() === "fr") ? "fr" : "en";
+    }
+    if (!window.translations || !translations[lang]) lang = "fr";
 
-    document.querySelectorAll('[data-i18n-html]').forEach(el => {
-        const key = el.getAttribute('data-i18n-html');
-        if (dict[key] !== undefined) {
-            el.innerHTML = dict[key];
-        }
-    });
-
-    document.documentElement.lang = lang;
-    localStorage.setItem('portfolio-lang', lang);
-
-    // Le lien CV pointe vers le PDF correspondant à la langue active.
-    document.querySelectorAll('a.nav-cv').forEach(link => {
-        link.setAttribute('href', 'cv/CV-' + lang.toUpperCase() + '.pdf');
-    });
-
-    document.querySelectorAll('.lang-switch button').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
-    });
-}
-
-function initLanguageSwitch() {
-    const buttons = document.querySelectorAll('.lang-switch button');
-    buttons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            applyLanguage(btn.getAttribute('data-lang'));
+    function applyLanguage(l) {
+        if (!window.translations || !translations[l]) return;
+        lang = l;
+        var dict = translations[l];
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+            var v = dict[el.getAttribute("data-i18n")];
+            if (v !== undefined) el.textContent = v;
         });
-    });
-
-    const saved = localStorage.getItem('portfolio-lang');
-    const initial = (saved === 'en' || saved === 'fr') ? saved : 'fr';
-    applyLanguage(initial);
-}
-
-// ============================================
-// THÈME — Mode clair / sombre
-// ============================================
-function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('portfolio-theme', theme);
-
-    document.querySelectorAll('.theme-switch button').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === theme);
-    });
-}
-
-function initThemeSwitch() {
-    const buttons = document.querySelectorAll('.theme-switch button');
-    buttons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            applyTheme(btn.getAttribute('data-theme-btn'));
+        document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
+            var v = dict[el.getAttribute("data-i18n-html")];
+            if (v !== undefined) el.innerHTML = v;
         });
+        document.documentElement.setAttribute("lang", l);
+        try { localStorage.setItem("v2-lang", l); } catch (e) {}
+        // Le CV pointe vers le PDF de la langue active
+        document.querySelectorAll("#cv-link, .cv-link").forEach(function (a) {
+            a.setAttribute("href", "cv/CV-" + l.toUpperCase() + ".pdf");
+        });
+        document.querySelectorAll("[data-lang-btn]").forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-lang-btn") === l);
+        });
+        var bt = document.getElementById("banner-text");
+        var bs = document.getElementById("banner-switch");
+        if (bt) bt.textContent = dict["banner.text"];
+        if (bs) bs.textContent = dict["banner.switch"];
+        themeLabel();
+    }
+
+    document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
+        btn.addEventListener("click", function () { applyLanguage(btn.getAttribute("data-lang-btn")); });
     });
+    applyLanguage(lang);
 
-    // Un script inline dans <head> a déjà posé data-theme avant le premier rendu (évite le flash) ; on synchronise juste les boutons dessus.
-    const current = document.documentElement.getAttribute('data-theme') || 'light';
-    applyTheme(current);
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    initLanguageSwitch();
-    initThemeSwitch();
-
-    // Mobile Menu Toggle
-    const menuBtn = document.querySelector('.mobile-menu-btn');
-    const navLinks = document.querySelector('.nav-links');
-
-    if(menuBtn) {
-        menuBtn.addEventListener('click', () => {
-            navLinks.classList.toggle('active');
-            // Animation simple du bouton hamburger
-            const spans = menuBtn.querySelectorAll('span');
-            if(navLinks.classList.contains('active')) {
-                spans[0].style.transform = 'translate(0, 8px) rotate(45deg)';
-                spans[1].style.opacity = '0';
-                spans[2].style.transform = 'translate(0, -8px) rotate(-45deg)';
-            } else {
-                spans[0].style.transform = 'none';
-                spans[1].style.opacity = '1';
-                spans[2].style.transform = 'none';
-            }
+    // --- Bannière de langue : visible seulement si la langue a été auto-détectée ---
+    var banner = document.getElementById("lang-banner");
+    if (banner) {
+        if (autoDetected) {
+            banner.classList.add("show");
+            setTimeout(function () { banner.classList.remove("show"); }, 12000);
+        }
+        document.getElementById("banner-close").addEventListener("click", function () {
+            banner.classList.remove("show");
+        });
+        document.getElementById("banner-switch").addEventListener("click", function () {
+            applyLanguage(lang === "fr" ? "en" : "fr");
+            banner.classList.remove("show");
         });
     }
 
-    // Close mobile menu when clicking a link
-    document.querySelectorAll('.nav-links a').forEach(link => {
-        link.addEventListener('click', () => {
-            navLinks.classList.remove('active');
-            const spans = menuBtn.querySelectorAll('span');
-            spans[0].style.transform = 'none';
-            spans[1].style.opacity = '1';
-            spans[2].style.transform = 'none';
+    // --- Thème clair / sombre ---
+    var toggle = document.getElementById("theme-toggle");
+    var root = document.documentElement;
+    try {
+        var saved = localStorage.getItem("v2-theme");
+        if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+    } catch (e) {}
+    function themeLabel() {
+        if (!toggle || !window.translations || !translations[lang]) return;
+        var dark = root.getAttribute("data-theme") === "dark";
+        toggle.textContent = dark ? translations[lang]["theme.light"] : translations[lang]["theme.dark"];
+    }
+    if (toggle) {
+        themeLabel();
+        toggle.addEventListener("click", function () {
+            var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            try { localStorage.setItem("v2-theme", next); } catch (e) {}
+            themeLabel();
         });
-    });
+    }
 
-    // Scroll Reveal Animation
-    const revealElements = document.querySelectorAll('.reveal');
+    // --- Aperçu flottant au survol des lignes de projets (desktop uniquement) ---
+    var pane = document.querySelector(".preview-pane");
+    var fine = window.matchMedia("(pointer: fine)").matches;
+    if (pane && fine) {
+        var items = document.querySelectorAll(".work[data-img]");
+        var x = 0, y = 0, tx = 0, ty = 0, raf = null;
 
-    const revealOnScroll = () => {
-        const windowHeight = window.innerHeight;
-        const elementVisible = 100;
-
-        revealElements.forEach((element) => {
-            const elementTop = element.getBoundingClientRect().top;
-            if (elementTop < windowHeight - elementVisible) {
-                element.classList.add('active');
-            }
-        });
-    };
-
-    window.addEventListener('scroll', revealOnScroll);
-    // Trigger once on load
-    revealOnScroll();
-
-    // Modal System
-    // Note: Les fonctions openModal et closeModal sont appelées directement dans le HTML via onclick
-    // On ajoute juste la fermeture au clic sur l'overlay
-    document.querySelectorAll('.modal-overlay').forEach(overlay => {
-        overlay.addEventListener('click', function(e) {
-            if (e.target === this) {
-                this.classList.remove('active');
-                document.body.style.overflow = 'auto';
-            }
-        });
-    });
-
-    // Fermeture avec la touche Echap
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            document.querySelectorAll('.modal-overlay.active').forEach(modal => {
-                modal.classList.remove('active');
-                document.body.style.overflow = 'auto';
-            });
+        function loop() {
+            x += (tx - x) * 0.18;
+            y += (ty - y) * 0.18;
+            pane.style.left = (x + 24) + "px";
+            pane.style.top = (y - 100) + "px";
+            if (pane.classList.contains("visible")) raf = requestAnimationFrame(loop);
         }
+        function setPane(url) {
+            pane.style.backgroundImage = "url('" + url + "')";
+            pane.classList.add("visible");
+            if (!raf) raf = requestAnimationFrame(loop);
+        }
+        items.forEach(function (item) {
+            item.addEventListener("mouseenter", function () {
+                setPane(item.getAttribute("data-img"));
+            });
+            item.addEventListener("mouseleave", function () {
+                pane.classList.remove("visible");
+                if (raf) { cancelAnimationFrame(raf); raf = null; }
+            });
+            item.addEventListener("mousemove", function (e) {
+                tx = e.clientX; ty = e.clientY;
+            });
+            // Les vignettes de la galerie (projet déplié) pilotent aussi l'aperçu
+            item.querySelectorAll(".work-gallery span").forEach(function (span) {
+                var m = /url\(["']?([^"')]+)["']?\)/.exec(span.style.backgroundImage || "");
+                if (m) {
+                    span.addEventListener("mouseenter", function () { setPane(m[1]); });
+                }
+            });
+        });
+    }
+
+    // --- Apparition au scroll ---
+    var targets = document.querySelectorAll(".section, .work, .hero-sub, .hero-meta, .about-text, .skills");
+    targets.forEach(function (el) { el.classList.add("reveal"); });
+    if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("in");
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08 });
+        targets.forEach(function (el) { io.observe(el); });
+    } else {
+        targets.forEach(function (el) { el.classList.add("in"); });
+    }
+
+    // --- Lightbox : images des galeries en grand ---
+    var lb = document.getElementById("lightbox");
+    var lbImg = document.getElementById("lb-img");
+    var lbCount = document.getElementById("lb-count");
+    var gallery = [];   // liste des URLs de la galerie en cours
+    var index = 0;
+
+    function urlOf(el) {
+        var m = /url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage || "");
+        return m ? m[1] : null;
+    }
+    function show(i) {
+        if (!gallery.length) return;
+        index = (i + gallery.length) % gallery.length;
+        lbImg.src = gallery[index];
+        lbCount.textContent = (index + 1) + " / " + gallery.length;
+    }
+    function openLb(urls, i) {
+        gallery = urls; show(i);
+        lb.classList.add("open");
+        document.body.style.overflow = "hidden";
+    }
+    function closeLb() {
+        lb.classList.remove("open");
+        document.body.style.overflow = "";
+    }
+    document.querySelectorAll(".work-gallery").forEach(function (g) {
+        var spans = Array.prototype.slice.call(g.querySelectorAll("span"));
+        var urls = spans.map(urlOf).filter(Boolean);
+        spans.forEach(function (span, i) {
+            span.addEventListener("click", function () { openLb(urls, i); });
+        });
     });
+    if (lb) {
+        document.getElementById("lb-close").addEventListener("click", closeLb);
+        document.getElementById("lb-prev").addEventListener("click", function () { show(index - 1); });
+        document.getElementById("lb-next").addEventListener("click", function () { show(index + 1); });
+        lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
+        document.addEventListener("keydown", function (e) {
+            if (!lb.classList.contains("open")) return;
+            if (e.key === "Escape") closeLb();
+            if (e.key === "ArrowLeft") show(index - 1);
+            if (e.key === "ArrowRight") show(index + 1);
+        });
+    }
 
-    // Smooth Scroll for Anchor Links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const targetId = this.getAttribute('href');
-            if(targetId === '#') return;
-            
-            const targetElement = document.querySelector(targetId);
-            if(targetElement){
-                const headerOffset = 80;
-                const elementPosition = targetElement.getBoundingClientRect().top;
-                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+    // --- Scrollspy : section active dans la sidebar ---
+    var navLinks = document.querySelectorAll(".side-nav a");
+    var spyMap = {};
+    navLinks.forEach(function (a) {
+        var id = a.getAttribute("href").slice(1);
+        var sec = document.getElementById(id);
+        if (sec) spyMap[id] = a;
+    });
+    if ("IntersectionObserver" in window && Object.keys(spyMap).length) {
+        var spy = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                var a = spyMap[entry.target.id];
+                if (!a) return;
+                if (entry.isIntersecting) {
+                    navLinks.forEach(function (x) { x.classList.remove("current"); });
+                    a.classList.add("current");
+                }
+            });
+        }, { rootMargin: "-30% 0px -60% 0px" });
+        Object.keys(spyMap).forEach(function (id) { spy.observe(document.getElementById(id)); });
+    }
 
-                window.scrollTo({
-                    top: offsetPosition,
-                    behavior: "smooth"
+    // --- Une seule <details> ouverte à la fois par liste ---
+    document.querySelectorAll(".work-list").forEach(function (list) {
+        list.addEventListener("toggle", function (e) {
+            if (e.target.open) {
+                list.querySelectorAll("details[open]").forEach(function (d) {
+                    if (d !== e.target) d.open = false;
                 });
             }
-        });
+        }, true);
     });
-});
-
-// Fonctions globales pour les modales (appelées par le HTML)
-function openModal(modalId) {
-    const modal = document.getElementById(modalId);
-    if(modal) {
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    }
-}
-
-function closeModal(modalId) {
-    const modal = document.getElementById(modalId);
-    if(modal) {
-        modal.classList.remove('active');
-        document.body.style.overflow = 'auto';
-    }
-}
-
-function setGalleryImage(modalId, imageUrl, thumbBtn) {
-    const modal = document.getElementById(modalId);
-    if (!modal) return;
-    const mainImg = modal.querySelector('.modal-gallery-main');
-    if (mainImg) {
-        const backdrop = mainImg.querySelector('.modal-gallery-backdrop');
-        const fg = mainImg.querySelector('.modal-gallery-fg');
-        if (backdrop && fg) {
-            backdrop.style.backgroundImage = `url('${imageUrl}')`;
-            fg.style.backgroundImage = `url('${imageUrl}')`;
-        } else {
-            mainImg.style.backgroundImage = `url('${imageUrl}')`;
-        }
-    }
-    modal.querySelectorAll('.modal-gallery-thumbs button').forEach(b => b.classList.remove('active'));
-    if (thumbBtn) thumbBtn.classList.add('active');
-}
-
-// Attacher les événements click aux cartes projets et aux sous-projets (mega-projet Foxtrot)
-document.querySelectorAll('.project-card[data-modal], .subproject-item[data-modal]').forEach(card => {
-    card.addEventListener('click', function(e) {
-        e.stopPropagation(); // évite qu'un clic sur un sous-item déclenche aussi la carte parente
-        const modalId = this.getAttribute('data-modal');
-        if (modalId) {
-            openModal(modalId);
-        }
-    });
-});
-
-// ============================================
-// ÉDITION ARTISTIQUE — curseur, lettres, magnétisme, parallax
-// ============================================
-(function() {
-    const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
-
-    // --- Éclatement du nom en lettres interactives (hero) ---
-    const heroTitle = document.querySelector('.hero-title');
-    if (heroTitle) {
-        const splitIntoLetters = (node) => {
-            const text = node.textContent;
-            node.textContent = '';
-            node.classList.add('word');
-            text.split('').forEach(ch => {
-                if (ch === ' ') {
-                    node.appendChild(document.createTextNode(' '));
-                    return;
-                }
-                const span = document.createElement('span');
-                span.className = 'letter';
-                span.textContent = ch;
-                node.appendChild(span);
-            });
-        };
-        // Le nœud texte "Clément " puis le span .hero-surname "Amaro"
-        // L'espace final est extrait et laissé hors du mot pour garder un point de césure normal.
-        Array.from(heroTitle.childNodes).forEach(node => {
-            if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
-                const raw = node.textContent;
-                const trimmed = raw.replace(/\s+$/, '');
-                const trailing = raw.slice(trimmed.length);
-                const span = document.createElement('span');
-                span.textContent = trimmed;
-                heroTitle.replaceChild(span, node);
-                splitIntoLetters(span);
-                if (trailing) {
-                    span.after(document.createTextNode(trailing));
-                }
-            } else if (node.nodeType === Node.ELEMENT_NODE && node.classList.contains('hero-surname')) {
-                splitIntoLetters(node);
-            }
-        });
-    }
-
-    if (!isTouch) {
-        // --- Curseur personnalisé ---
-        const cursorDot = document.querySelector('.cursor-dot');
-        const cursorRing = document.querySelector('.cursor-ring');
-        if (cursorDot && cursorRing) {
-            let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
-            let ringX = mouseX, ringY = mouseY;
-
-            window.addEventListener('mousemove', (e) => {
-                mouseX = e.clientX;
-                mouseY = e.clientY;
-                cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%, -50%)`;
-            });
-
-            const animateRing = () => {
-                ringX += (mouseX - ringX) * 0.15;
-                ringY += (mouseY - ringY) * 0.15;
-                cursorRing.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
-                requestAnimationFrame(animateRing);
-            };
-            animateRing();
-
-            const hoverTargets = 'a, button, .project-card:not(.bluestinger-mega):not(.foxtrot-mega), .subproject-item, .btn';
-            document.addEventListener('mouseover', (e) => {
-                if (e.target.closest(hoverTargets)) cursorRing.classList.add('is-hover');
-            });
-            document.addEventListener('mouseout', (e) => {
-                if (e.target.closest(hoverTargets)) cursorRing.classList.remove('is-hover');
-            });
-        }
-
-        // --- Effet magnétique sur les boutons ---
-        document.querySelectorAll('.btn, .contact-btn').forEach(btn => {
-            btn.addEventListener('mousemove', (e) => {
-                const rect = btn.getBoundingClientRect();
-                const relX = e.clientX - rect.left - rect.width / 2;
-                const relY = e.clientY - rect.top - rect.height / 2;
-                btn.style.transform = `translate(${relX * 0.25}px, ${relY * 0.3}px)`;
-            });
-            btn.addEventListener('mouseleave', () => {
-                btn.style.transform = '';
-            });
-        });
-
-        // --- Parallax léger du halo derrière le hero ---
-        const hero = document.querySelector('.hero');
-        if (hero) {
-            hero.addEventListener('mousemove', (e) => {
-                const rect = hero.getBoundingClientRect();
-                const relX = ((e.clientX - rect.left) / rect.width - 0.5) * 30;
-                const relY = ((e.clientY - rect.top) / rect.height - 0.5) * 30;
-                hero.style.setProperty('--mx', relX.toFixed(2));
-                hero.style.setProperty('--my', relY.toFixed(2));
-            });
-        }
-    }
 })();
