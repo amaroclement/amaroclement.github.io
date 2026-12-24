@@ -18,19 +18,9 @@
             <span data-i18n="marquee">Infographie 3D — Archviz — Rendu photoréaliste — Temps réel — Visualisation architecturale —&nbsp;</span>
             <span data-i18n="marquee">Infographie 3D — Archviz — Rendu photoréaliste — Temps réel — Visualisation architecturale —&nbsp;</span>
         </div>
-        <div class="marquee-lang" role="group" aria-label="Langue / Language">
-            <button type="button" data-lang-btn="fr" class="active">FR</button>
-            <span class="sep">/</span>
-            <button type="button" data-lang-btn="en">EN</button>
-        </div>
     </div>
 
-    <!-- Bannière non bloquante : propose de changer de langue à la première visite -->
-    <div class="lang-banner" id="lang-banner" role="status">
-        <span id="banner-text">Tu consultes la version française.</span>
-        <button type="button" id="banner-switch">Switch to English</button>
-        <button type="button" id="banner-close" aria-label="Fermer">×</button>
-    </div>
+    
 
     <div class="layout">
 
@@ -46,13 +36,33 @@
                 <a href="#contact"><span class="nav-idx">05</span><span data-i18n="nav.contact">Contact</span></a>
             </nav>
             <div class="sidebar-foot">
-                <p class="dispo"><span class="dispo-dot"></span><span data-i18n="dispo">Disponible — CDI/CDD France &amp; Portugal</span></p>
+                <p class="dispo"><span class="dispo-dot"></span><span data-i18n="dispo">Disponible — CDI/CDD France &amp; Portugal + freelance remote</span></p>
                 <div class="sidebar-links">
                     <a href="mailto:clement.amaro.pro@gmail.com">Email</a>
                     <a href="https://www.linkedin.com/in/clément-amaro-23b877278/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                     <a href="cv/CV-FR.pdf" target="_blank" rel="noopener" id="cv-link" data-i18n="link.cv">CV (PDF)</a>
                 </div>
-                <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Changer de thème">Thème sombre</button>
+                <div class="theme-switch" role="group" aria-label="Thème">
+                    <button type="button" data-theme-btn="light" aria-label="Thème clair">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>
+                            <line x1="12" y1="1" x2="12" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="23"/>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                            <line x1="1" y1="12" x2="3" y2="12"/>
+                            <line x1="21" y1="12" x2="23" y2="12"/>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                    </button>
+                    <button type="button" data-theme-btn="dark" aria-label="Thème sombre">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </button>
+                </div>
+                <button id="lang-toggle" class="theme-toggle lang-toggle" type="button" data-i18n="lang.toggle">Switch to English</button>
             </div>
         </aside>
 

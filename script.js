@@ -33,6 +33,8 @@
         document.querySelectorAll("[data-lang-btn]").forEach(function (b) {
             b.classList.toggle("active", b.getAttribute("data-lang-btn") === l);
         });
+        var lt = document.getElementById("lang-toggle");
+        if (lt && dict["lang.toggle"]) lt.textContent = dict["lang.toggle"];
         var bt = document.getElementById("banner-text");
         var bs = document.getElementById("banner-switch");
         if (bt) bt.textContent = dict["banner.text"];
@@ -43,6 +45,12 @@
     document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
         btn.addEventListener("click", function () { applyLanguage(btn.getAttribute("data-lang-btn")); });
     });
+    var langToggle = document.getElementById("lang-toggle");
+    if (langToggle) {
+        langToggle.addEventListener("click", function () {
+            applyLanguage(lang === "fr" ? "en" : "fr");
+        });
+    }
     applyLanguage(lang);
 
     // --- Bannière de langue : visible seulement si la langue a été auto-détectée ---
@@ -61,27 +69,32 @@
         });
     }
 
-    // --- Thème clair / sombre ---
-    var toggle = document.getElementById("theme-toggle");
+    // --- Thème clair / sombre (pill soleil/lune, comme l'ancien site) ---
     var root = document.documentElement;
+    var themeBtns = document.querySelectorAll("[data-theme-btn]");
     try {
         var saved = localStorage.getItem("v2-theme");
         if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
     } catch (e) {}
-    function themeLabel() {
-        if (!toggle || !window.translations || !translations[lang]) return;
-        var dark = root.getAttribute("data-theme") === "dark";
-        toggle.textContent = dark ? translations[lang]["theme.light"] : translations[lang]["theme.dark"];
-    }
-    if (toggle) {
-        themeLabel();
-        toggle.addEventListener("click", function () {
-            var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-            root.setAttribute("data-theme", next);
-            try { localStorage.setItem("v2-theme", next); } catch (e) {}
-            themeLabel();
+    function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        try { localStorage.setItem("v2-theme", theme); } catch (e) {}
+        themeBtns.forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-theme-btn") === theme);
         });
     }
+    function themeLabel() {
+        if (!themeBtns || !window.translations || !translations[lang]) return;
+        themeBtns.forEach(function (b) {
+            var k = b.getAttribute("data-theme-btn") === "dark" ? "theme.dark" : "theme.light";
+            if (translations[lang][k]) b.setAttribute("aria-label", translations[lang][k]);
+        });
+    }
+    themeBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () { applyTheme(btn.getAttribute("data-theme-btn")); });
+    });
+    applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    themeLabel();
 
     // --- Aperçu flottant au survol des lignes de projets (desktop uniquement) ---
     var pane = document.querySelector(".preview-pane");

@@ -44,21 +44,17 @@ ul { list-style: none; }
 
 /* ===== Marquee + switch de langue toujours visible ===== */
 .marquee { position: relative; }
-.marquee-lang {
-    position: fixed; top: 5px; right: 12px; z-index: 60;
+.lang-switch {
     display: flex; align-items: center; gap: 4px;
-    background: var(--accent); padding: 2px 10px;
-    border: 1px solid var(--on-accent); border-radius: 999px;
-    box-shadow: 0 4px 16px rgba(0,0,0,.18);
     font-size: 12px; font-weight: 700;
 }
-.marquee-lang button {
+.lang-switch button {
     cursor: pointer; background: none; border: none;
     font: inherit; color: var(--on-accent); padding: 4px 6px;
     text-transform: uppercase; letter-spacing: .06em;
 }
-.marquee-lang button.active { background: var(--on-accent); color: var(--accent); }
-.marquee-lang .sep { color: var(--on-accent); }
+.lang-switch button.active { background: var(--ink); color: var(--paper); border-radius: 999px; }
+.lang-switch .sep { color: var(--muted); }
 
 /* ===== Bannière de langue (non bloquante) ===== */
 .lang-banner {
@@ -135,6 +131,24 @@ ul { list-style: none; }
 .sidebar-links { display: flex; gap: 14px; font-size: 14px; }
 .sidebar-links a { border-bottom: 1px solid var(--line); }
 .sidebar-links a:hover { background: var(--accent); color: var(--on-accent); border-color: var(--ink); }
+.theme-switch {
+    align-self: flex-start;
+    display: flex; align-items: center; gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    transition: border-color .3s;
+}
+.theme-switch button {
+    display: flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px;
+    background: none; border: none; border-radius: 50%;
+    color: var(--ink); opacity: .55; cursor: pointer;
+    transition: all .2s;
+}
+.theme-switch button svg { width: 14px; height: 14px; }
+.theme-switch button:hover { opacity: 1; }
+.theme-switch button.active { background: var(--ink); color: var(--paper); opacity: 1; }
 .theme-toggle {
     align-self: flex-start; cursor: pointer;
     background: none; border: 1px solid var(--line); color: var(--ink);
