@@ -115,14 +115,15 @@
             pane.classList.add("visible");
             if (!raf) raf = requestAnimationFrame(loop);
         }
+        function hidePane() {
+            pane.classList.remove("visible");
+            if (raf) { cancelAnimationFrame(raf); raf = null; }
+        }
         items.forEach(function (item) {
             item.addEventListener("mouseenter", function () {
                 setPane(item.getAttribute("data-img"));
             });
-            item.addEventListener("mouseleave", function () {
-                pane.classList.remove("visible");
-                if (raf) { cancelAnimationFrame(raf); raf = null; }
-            });
+            item.addEventListener("mouseleave", hidePane);
             item.addEventListener("mousemove", function (e) {
                 tx = e.clientX; ty = e.clientY;
             });
@@ -131,9 +132,14 @@
                 var m = /url\(["']?([^"')]+)["']?\)/.exec(span.style.backgroundImage || "");
                 if (m) {
                     span.addEventListener("mouseenter", function () { setPane(m[1]); });
+                    span.addEventListener("mouseleave", hidePane);
                 }
             });
         });
+        // Dès qu'on scrolle, l'aperçu ne suit plus le curseur
+        window.addEventListener("scroll", hidePane, { passive: true });
+        window.addEventListener("wheel", hidePane, { passive: true });
+        window.addEventListener("touchmove", hidePane, { passive: true });
     }
 
     // --- Apparition au scroll ---
@@ -224,6 +230,7 @@
     // --- Une seule <details> ouverte à la fois par liste ---
     document.querySelectorAll(".work-list").forEach(function (list) {
         list.addEventListener("toggle", function (e) {
+            if (pane) { pane.classList.remove("visible"); if (raf) { cancelAnimationFrame(raf); raf = null; } }
             if (e.target.open) {
                 list.querySelectorAll("details[open]").forEach(function (d) {
                     if (d !== e.target) d.open = false;
